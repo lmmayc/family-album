@@ -1,0 +1,297 @@
+/* 照片查看器 */
+.photo-viewer {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 2000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.viewer-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.95);
+    backdrop-filter: blur(20px);
+}
+
+.viewer-container {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    z-index: 2001;
+}
+
+.viewer-close {
+    position: absolute;
+    top: 20px;
+    right: 30px;
+    width: 44px;
+    height: 44px;
+    background: rgba(255, 255, 255, 0.2);
+    border: none;
+    border-radius: 50%;
+    color: white;
+    font-size: 28px;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 2002;
+}
+
+.viewer-close:hover {
+    background: rgba(255, 255, 255, 0.3);
+    transform: scale(1.1);
+}
+
+.viewer-delete {
+    position: absolute;
+    top: 20px;
+    right: 100px;
+    background: rgba(220, 53, 69, 0.9);
+    border: none;
+    padding: 10px 20px;
+    border-radius: 30px;
+    font-size: 0.9rem;
+    cursor: pointer;
+    color: white;
+    z-index: 2002;
+    transition: all 0.2s;
+}
+
+.viewer-delete:hover {
+    background: #dc3545;
+    transform: scale(1.05);
+}
+
+.viewer-nav {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 50px;
+    height: 70px;
+    background: rgba(255, 255, 255, 0.1);
+    border: none;
+    border-radius: 12px;
+    color: white;
+    font-size: 40px;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    backdrop-filter: blur(10px);
+    z-index: 2002;
+}
+
+.viewer-nav:hover {
+    background: rgba(255, 255, 255, 0.2);
+}
+
+.viewer-prev {
+    left: 20px;
+}
+
+.viewer-next {
+    right: 20px;
+}
+
+.viewer-content {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    padding: 80px 100px 100px;
+}
+
+.viewer-image {
+    max-width: 90%;
+    max-height: 55vh;
+    object-fit: contain;
+    border-radius: 12px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+}
+
+.viewer-info {
+    margin-top: 15px;
+    text-align: center;
+    color: white;
+    font-size: 0.85rem;
+    background: rgba(0, 0, 0, 0.5);
+    padding: 6px 16px;
+    border-radius: 30px;
+    backdrop-filter: blur(5px);
+}
+
+/* 查看器操作区域 */
+.viewer-actions {
+    margin-top: 15px;
+    padding: 15px;
+    background: rgba(0, 0, 0, 0.5);
+    border-radius: 20px;
+    backdrop-filter: blur(10px);
+    width: 400px;
+    max-width: 90%;
+}
+
+.action-btn {
+    background: rgba(255, 255, 255, 0.2);
+    border: none;
+    padding: 8px 16px;
+    border-radius: 30px;
+    font-size: 0.9rem;
+    cursor: pointer;
+    margin: 0 5px;
+    transition: all 0.2s;
+    color: white;
+}
+
+.action-btn:hover {
+    background: rgba(255, 255, 255, 0.3);
+    transform: scale(1.05);
+}
+
+.action-btn.active {
+    background: #ff4444;
+}
+
+/* 评论区域 */
+.comment-section {
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.comment-section input {
+    width: 70%;
+    padding: 6px 10px;
+    border: none;
+    border-radius: 20px;
+    background: rgba(255, 255, 255, 0.2);
+    color: white;
+    margin-right: 8px;
+}
+
+.comment-section input::placeholder {
+    color: rgba(255, 255, 255, 0.5);
+}
+
+.comment-section button {
+    padding: 6px 14px;
+    background: #3b6eff;
+    border: none;
+    border-radius: 20px;
+    color: white;
+    cursor: pointer;
+}
+
+.comment-list {
+    margin-top: 10px;
+    max-height: 150px;
+    overflow-y: auto;
+}
+
+.comment-item {
+    padding: 4px 0;
+    font-size: 0.75rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.comment-member {
+    color: #FFD966;
+    font-weight: bold;
+    margin-right: 8px;
+}
+
+/* 缩略图导航 */
+.viewer-thumbnails {
+    position: absolute;
+    bottom: 15px;
+    left: 0;
+    right: 0;
+    height: 60px;
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding: 0 20px;
+    justify-content: center;
+    background: rgba(0, 0, 0, 0.5);
+    backdrop-filter: blur(10px);
+    z-index: 2002;
+}
+
+.viewer-thumb {
+    height: 50px;
+    width: 50px;
+    object-fit: cover;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.2s;
+    border: 2px solid transparent;
+    margin: 5px 0;
+}
+
+.viewer-thumb:hover {
+    transform: scale(1.05);
+}
+
+.viewer-thumb.active {
+    border-color: #3b6eff;
+    transform: scale(1.1);
+}
+
+@media (max-width: 768px) {
+    .viewer-content {
+        padding: 50px 15px 80px;
+    }
+    
+    .viewer-nav {
+        width: 35px;
+        height: 50px;
+        font-size: 30px;
+    }
+    
+    .viewer-prev {
+        left: 5px;
+    }
+    
+    .viewer-next {
+        right: 5px;
+    }
+    
+    .viewer-image {
+        max-width: 95%;
+        max-height: 50vh;
+    }
+    
+    .viewer-thumbnails {
+        height: 50px;
+    }
+    
+    .viewer-thumb {
+        height: 40px;
+        width: 40px;
+    }
+    
+    .viewer-delete {
+        top: 15px;
+        right: 70px;
+        padding: 6px 12px;
+        font-size: 0.8rem;
+    }
+}

@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>家庭相册 - 家庭共享</title>
+    <link rel="stylesheet" href="/css/album.css">
+</head>
+
+<body>
+    <!-- 登录界面 -->
+    <div id="loginScreen" class="login-screen">
+        <div class="login-container">
+            <div class="login-header">
+                <h1>🏠 家庭相册</h1>
+                <p>选择您的身份</p>
+            </div>
+            <div class="family-members" id="familyMembers"></div>
+        </div>
+    </div>
+
+    <!-- 主应用界面 -->
+    <div id="mainApp" style="display: none;">
+        <div class="toolbar">
+            <div class="title-area">
+                <h1>📸 家庭相册</h1>
+                <p id="currentUserDisplay">当前用户: </p>
+            </div>
+            <div class="action-buttons">
+                <button id="switchUserBtn" class="btn btn-secondary">🔄 切换用户</button>
+                <button id="uploadBtn" class="btn btn-success">📱 上传</button>
+                <button id="refreshBtn" class="btn btn-info">🔄 刷新</button>
+                <button id="moveAllBtn" class="btn btn-primary">📁 一键移动</button>
+                <button id="helpBtn" class="btn btn-help">❓ 帮助</button>
+                <span id="statsBadge" class="status">加载中...</span>
+                <span id="statsDetail" class="stats-info"></span>
+            </div>
+        </div>
+
+        <!-- 日期筛选器 -->
+        <div class="date-filter-bar" id="dateFilterBar">
+            <div class="filter-label">📅 日期筛选</div>
+            <div class="date-picker-container">
+                <div class="date-picker" id="yearPicker">
+                    <div class="picker-label">年</div>
+                    <div class="picker-value" id="yearValue">全部</div>
+                    <div class="picker-dropdown" id="yearDropdown"></div>
+                </div>
+                <div class="date-picker" id="monthPicker">
+                    <div class="picker-label">月</div>
+                    <div class="picker-value" id="monthValue">全部</div>
+                    <div class="picker-dropdown" id="monthDropdown"></div>
+                </div>
+                <div class="date-picker" id="dayPicker">
+                    <div class="picker-label">日</div>
+                    <div class="picker-value" id="dayValue">全部</div>
+                    <div class="picker-dropdown" id="dayDropdown"></div>
+                </div>
+                <button id="clearDateFilter" class="clear-filter-btn">✕ 清除筛选</button>
+            </div>
+        </div>
+
+        <!-- 筛选栏 -->
+        <div class="filter-bar" id="filterBar">
+            <button class="filter-btn active" data-filter="all">📷 全部</button>
+            <button class="filter-btn" data-filter="liked">❤️ 我点赞的</button>
+            <button class="filter-btn" data-filter="favorited">⭐ 我收藏的</button>
+            <button class="filter-btn" data-filter="commented">💬 我评论的</button>
+        </div>
+
+        <!-- 照片墙容器 - 确保这个元素存在 -->
+        <div id="virtualScrollContainer" class="virtual-scroll-container">
+            <div id="photoWall" class="photo-grid"></div>
+        </div>
+
+        <footer>点击照片查看大图 | 支持点赞/收藏/评论 | 删除需要管理员密码</footer>
+    </div>
+
+    <!-- 照片查看器 -->
+    <div id="photoViewer" class="photo-viewer" style="display: none;">
+        <div class="viewer-overlay"></div>
+        <div class="viewer-container">
+            <button class="viewer-close" id="viewerClose">✕</button>
+            <button class="viewer-nav viewer-prev" id="viewerPrev">‹</button>
+            <button class="viewer-nav viewer-next" id="viewerNext">›</button>
+            <button class="viewer-delete" id="viewerDelete">🗑️ 删除</button>
+
+            <!-- 缩放控件 - 添加旋转按钮 -->
+            <div class="zoom-controls">
+                <button class="zoom-btn" id="rotateLeft" title="逆时针旋转">↺</button>
+                <button class="zoom-btn" id="rotateRight" title="顺时针旋转">↻</button>
+                <div class="zoom-divider"></div>
+                <button class="zoom-btn" id="zoomFit" title="适应屏幕">⛶</button>
+                <button class="zoom-btn" id="zoomOut" title="缩小">➖</button>
+                <span class="zoom-percent" id="zoomPercent">100%</span>
+                <button class="zoom-btn" id="zoomIn" title="放大">➕</button>
+                <button class="zoom-btn" id="zoomReset" title="重置缩放">🔄</button>
+            </div>
+
+            <div class="viewer-content" id="viewerContent">
+                <div id="imageContainer" class="image-container"
+                    style="display: flex; align-items: center; justify-content: center; width: 100%; height: 100%;">
+                    <img id="viewerImage" class="viewer-image" style="display: none; transform-origin: center center;"
+                        alt="查看照片">
+                </div>
+                <video id="videoPlayer" class="viewer-image" style="display: none; max-width: 90%; max-height: 70vh;"
+                    controls preload="metadata"></video>
+                <div class="viewer-info" id="viewerInfo"></div>
+                <div class="viewer-actions" id="viewerActions">
+                    <button class="action-btn like-btn">❤️ <span id="likeCount">0</span></button>
+                    <button class="action-btn fav-btn">⭐ <span id="favCount">0</span></button>
+                    <div class="comment-section">
+                        <input type="text" id="commentInput" placeholder="写评论...">
+                        <button id="submitComment">发送</button>
+                        <div id="commentList" class="comment-list"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="viewer-thumbnails" id="viewerThumbnails"></div>
+        </div>
+    </div>
+
+    <!-- 帮助弹窗 -->
+    <div id="helpModal" class="modal" style="display: none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>📖 家庭相册</h2>
+                <button class="modal-close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="help-tabs">
+                    <button class="help-tab active" data-tab="usage">📘 使用说明</button>
+                    <button class="help-tab" data-tab="changelog">📝 更新日志</button>
+                    <button class="help-tab" data-tab="logs">📊 操作日志</button>
+                </div>
+                <div id="tabUsage" class="help-content active">
+                    <h3>📸 家庭相册使用指南</h3>
+                    <h4>1. 登录</h4>
+                    <p>• 选择您的身份（爸爸、妈妈、爷爷、奶奶、姐姐、弟弟）进入相册</p>
+                    <h4>2. 浏览照片</h4>
+                    <p>• 照片按拍摄日期分组显示，最新日期在上方</p>
+                    <p>• 点击照片可放大查看，支持缩放和拖拽</p>
+                    <p>• 视频文件可直接点击播放</p>
+                    <h4>3. 上传照片</h4>
+                    <p>• 点击"上传"按钮选择照片或视频</p>
+                    <p>• 支持多选批量上传，自动去重</p>
+                    <p>• 自动提取EXIF信息（拍摄日期、设备型号、GPS位置等）</p>
+                    <h4>4. 互动功能</h4>
+                    <p>• ❤️ 点赞：喜欢的照片可以点赞</p>
+                    <p>• ⭐ 收藏：珍藏的照片可以收藏</p>
+                    <p>• 💬 评论：对照片发表评论</p>
+                    <h4>5. 筛选功能</h4>
+                    <p>• 全部：显示所有照片</p>
+                    <p>• 我点赞的：只显示点赞过的照片</p>
+                    <p>• 我收藏的：只显示收藏过的照片</p>
+                    <p>• 我评论的：只显示评论过的照片</p>
+                    <h4>6. 日期筛选</h4>
+                    <p>• 可按年、月、日筛选照片</p>
+                    <p>• 日期选项根据实际照片自动生成</p>
+                    <h4>7. 删除照片</h4>
+                    <p>• 点击照片卡片上的🗑️按钮删除</p>
+                    <p>• 删除需要管理员密码：605088</p>
+                    <p>• 删除的照片会移动到temp文件夹，不是永久删除</p>
+                    <h4>8. 快捷键</h4>
+                    <p>• ← → : 切换照片</p>
+                    <p>• + / - : 放大/缩小</p>
+                    <p>• 0 : 重置缩放</p>
+                    <p>• F : 适应屏幕</p>
+                    <p>• ESC : 关闭查看器</p>
+                </div>
+                <div id="tabChangelog" class="help-content">
+                    <h3>📝 更新日志</h3>
+                    <div id="changelogContent" class="changelog-list">加载中...</div>
+                </div>
+                <div id="tabLogs" class="help-content">
+                    <h3>📊 操作日志</h3>
+                    <div class="log-controls">
+                        <select id="logMonthSelect">
+                            <option value="">选择月份</option>
+                        </select>
+                        <button id="refreshLogsBtn">刷新</button>
+                    </div>
+                    <div id="logsContent" class="logs-list">加载中...</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <input type="file" id="fileInput" multiple
+        accept="image/jpeg,image/png,image/jpg,image/heic,video/mp4,video/quicktime,video/x-msvideo,video/webm"
+        style="display: none">
+
+    <!-- 按顺序引入JS文件 -->
+    <script src="/js/config.js"></script>
+    <script src="/js/utils.js"></script>
+    <script src="/js/auth.js"></script>
+    <script src="/js/upload.js"></script>
+    <script src="/js/viewer.js"></script>
+    <script src="/js/gallery.js"></script>
+    <script src="/js/main.js"></script>
+</body>
+
+</html>
